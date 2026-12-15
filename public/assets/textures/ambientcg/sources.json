@@ -65,6 +65,19 @@
         "ao"
       ],
       "url": "https://ambientcg.com/view?id=Snow015"
+    },
+    {
+      "id": "Ground054",
+      "name": "sand",
+      "use": "Natural sandy shoreline and dry terrain",
+      "resolution": "2K-JPG",
+      "maps": [
+        "color",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "url": "https://ambientcg.com/view?id=Ground054"
     }
   ]
 }

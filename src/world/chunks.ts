@@ -152,6 +152,12 @@ export class InfiniteWorldChunks {
   private readonly uSnowMap: { value: THREE.Texture };
   private readonly uSnowNormalMap: { value: THREE.Texture };
   private readonly uHasSnowMap = { value: 0.0 };
+  private readonly uMeadowMap: { value: THREE.Texture };
+  private readonly uMeadowNormalMap: { value: THREE.Texture };
+  private readonly uMeadowRoughnessMap: { value: THREE.Texture };
+  private readonly uSandMap: { value: THREE.Texture };
+  private readonly uSandNormalMap: { value: THREE.Texture };
+  private readonly uSandRoughnessMap: { value: THREE.Texture };
 
   // Shared geometries & materials for instancing
   private readonly terrainMaterial: THREE.MeshStandardMaterial;
@@ -231,6 +237,12 @@ export class InfiniteWorldChunks {
     this.shadowsEnabled = !isSoftwareGl;
     this.uSnowMap = { value: textures.snowSurface ?? textures.terrainDetail };
     this.uSnowNormalMap = { value: textures.snowNormal ?? textures.terrainNormal };
+    this.uMeadowMap = { value: textures.meadowSurface };
+    this.uMeadowNormalMap = { value: textures.meadowNormal };
+    this.uMeadowRoughnessMap = { value: textures.meadowRoughness };
+    this.uSandMap = { value: textures.sandSurface ?? textures.terrainDetail };
+    this.uSandNormalMap = { value: textures.sandNormal ?? textures.terrainNormal };
+    this.uSandRoughnessMap = { value: textures.sandRoughness ?? textures.terrainRoughness };
     this.readyPromise = this.loadTerrainTileAssets();
     this.root.add(this.plantedGroup);
     this.root.add(this.basinPondGroup);
@@ -264,7 +276,7 @@ export class InfiniteWorldChunks {
       roughness: 0.92,
       metalness: 0.04,
     });
-    this.terrainMaterial.customProgramCacheKey = () => 'eldoria-terrain-biomes-v7';
+    this.terrainMaterial.customProgramCacheKey = () => 'eldoria-terrain-biomes-v8';
 
     this.terrainMaterial.onBeforeCompile = (shader) => {
       shader.uniforms.uWaterLevel = { value: WATER_LEVEL };
@@ -274,6 +286,12 @@ export class InfiniteWorldChunks {
       shader.uniforms.uSnowMap = this.uSnowMap;
       shader.uniforms.uSnowNormalMap = this.uSnowNormalMap;
       shader.uniforms.uHasSnowMap = this.uHasSnowMap;
+      shader.uniforms.uMeadowMap = this.uMeadowMap;
+      shader.uniforms.uMeadowNormalMap = this.uMeadowNormalMap;
+      shader.uniforms.uMeadowRoughnessMap = this.uMeadowRoughnessMap;
+      shader.uniforms.uSandMap = this.uSandMap;
+      shader.uniforms.uSandNormalMap = this.uSandNormalMap;
+      shader.uniforms.uSandRoughnessMap = this.uSandRoughnessMap;
       shader.uniforms.uTrailTex = { value: this.trampleTrail.texture };
       shader.uniforms.uTrailOrigin = this.trampleTrail.uOrigin;
       shader.uniforms.uTrailSpan = this.trampleTrail.uSpan;
@@ -307,6 +325,12 @@ export class InfiniteWorldChunks {
         uniform sampler2D uSnowMap;
         uniform sampler2D uSnowNormalMap;
         uniform float uHasSnowMap;
+        uniform sampler2D uMeadowMap;
+        uniform sampler2D uMeadowNormalMap;
+        uniform sampler2D uMeadowRoughnessMap;
+        uniform sampler2D uSandMap;
+        uniform sampler2D uSandNormalMap;
+        uniform sampler2D uSandRoughnessMap;
         uniform sampler2D uTrailTex;
         uniform vec2 uTrailOrigin;
         uniform float uTrailSpan;
@@ -339,6 +363,11 @@ export class InfiniteWorldChunks {
         `#include <color_fragment>
         float macroNoise = noise2T(vTerrainWorldPos.xz * 0.065) * 0.58 + noise2T(vTerrainWorldPos.xz * 0.24) * 0.28 + noise2T(vTerrainWorldPos.xz * 1.15) * 0.14;
         diffuseColor.rgb *= (0.84 + macroNoise * 0.32);
+        float meadowMask = clamp(1.0 - vBiomeData.x - vBiomeData.y - vBiomeData.z - vBiomeData.w, 0.0, 1.0);
+        if (meadowMask > 0.03) {
+          vec3 meadowTex = texture2D(uMeadowMap, vTerrainWorldPos.xz * 0.16).rgb;
+          diffuseColor.rgb = mix(diffuseColor.rgb, meadowTex, meadowMask * 0.78);
+        }
 
         // Stratified cliff banding + triplanar rock projection on steep slopes (prevents vertical UV stretching)
         float slopeAmt = 1.0 - clamp(vTerrainWorldNormal.y, 0.0, 1.0);
@@ -385,6 +414,8 @@ export class InfiniteWorldChunks {
         }
         bool isSandSurface = vTerrainWorldPos.y >= uWaterLevel - 0.15 && vTerrainWorldPos.y < uWaterLevel + 1.85 && vBiomeData.x < 0.42 && winterBlanket < 0.3;
         if (isSandSurface) {
+          vec3 sandTex = texture2D(uSandMap, vTerrainWorldPos.xz * 0.16).rgb;
+          diffuseColor.rgb = mix(diffuseColor.rgb, sandTex * vec3(1.06, 1.02, 0.94), 0.82);
           float ripple = sin(vTerrainWorldPos.x * 4.5 + vTerrainWorldPos.z * 1.8 + macroNoise * 2.5) * 0.5 + 0.5;
           diffuseColor.rgb *= (0.92 + ripple * 0.14);
         }
@@ -463,6 +494,16 @@ export class InfiniteWorldChunks {
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
+        float nMeadowMask = clamp(1.0 - vBiomeData.x - vBiomeData.y - vBiomeData.z - vBiomeData.w, 0.0, 1.0);
+        if (nMeadowMask > 0.03) {
+          vec3 meadowN = texture2D(uMeadowNormalMap, vTerrainWorldPos.xz * 0.16).xyz * 2.0 - 1.0;
+          normal = normalize(normal + vec3(meadowN.x, 0.0, meadowN.y) * (nMeadowMask * 0.24));
+        }
+        float nShore = (vTerrainWorldPos.y >= uWaterLevel - 0.15 && vTerrainWorldPos.y < uWaterLevel + 1.85 && vBiomeData.x < 0.42) ? 1.0 : 0.0;
+        if (nShore > 0.5) {
+          vec3 sandN = texture2D(uSandNormalMap, vTerrainWorldPos.xz * 0.16).xyz * 2.0 - 1.0;
+          normal = normalize(normal + vec3(sandN.x, 0.0, sandN.y) * 0.22);
+        }
         if (uHasSnowMap > 0.5) {
           float nSlope = 1.0 - clamp(vTerrainWorldNormal.y, 0.0, 1.0);
           float nSeaSnowLine = mix(40.0, 3.2, uSeasonWeights.w) - uSeasonWeights.z * 5.0 + uSeasonWeights.x * 4.0;
@@ -478,6 +519,10 @@ export class InfiniteWorldChunks {
       shader.fragmentShader = shader.fragmentShader.replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
+        float rMeadowMask = clamp(1.0 - vBiomeData.x - vBiomeData.y - vBiomeData.z - vBiomeData.w, 0.0, 1.0);
+        roughnessFactor = mix(roughnessFactor, texture2D(uMeadowRoughnessMap, vTerrainWorldPos.xz * 0.16).r, rMeadowMask * 0.78);
+        float rShoreMask = vTerrainWorldPos.y >= uWaterLevel - 0.15 && vTerrainWorldPos.y < uWaterLevel + 1.85 && vBiomeData.x < 0.42 ? 1.0 : 0.0;
+        roughnessFactor = mix(roughnessFactor, texture2D(uSandRoughnessMap, vTerrainWorldPos.xz * 0.16).r, rShoreMask * 0.82);
         float wetRough = 1.0 - smoothstep(uWaterLevel - 0.2, uWaterLevel + 0.95, vTerrainWorldPos.y);
         roughnessFactor = mix(roughnessFactor, 0.16, wetRough * 0.85 * (1.0 - vBiomeData.x));
         vec2 rEUv = (vTerrainWorldPos.xz - uEffectOrigin) / uEffectSpan;

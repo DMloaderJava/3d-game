@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 
 export interface ProceduralTextures {
+  meadowSurface: THREE.Texture;
+  meadowNormal: THREE.Texture;
+  meadowRoughness: THREE.Texture;
+  sandSurface?: THREE.Texture;
+  sandNormal?: THREE.Texture;
+  sandRoughness?: THREE.Texture;
   cryptBrickAo?: THREE.Texture;
   cobbleAo?: THREE.Texture;
   roofTileAo?: THREE.Texture;
@@ -1178,6 +1184,9 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   const extPbr = buildExtendedPbrTextures(maxAnisotropy);
 
   return {
+    meadowSurface: terrainDetail,
+    meadowNormal: terrainNormal,
+    meadowRoughness: terrainRoughness,
     terrainDetail,
     terrainNormal,
     terrainRoughness,
@@ -1833,6 +1842,9 @@ export async function createProceduralTexturesAsync(
   onProgress?.(1.0, 'Текстуры мира готовы');
 
   return {
+    meadowSurface: terrainDetail,
+    meadowNormal: terrainNormal,
+    meadowRoughness: terrainRoughness,
     snowSurface: terrainDetail,
     snowNormal: terrainNormal,
     snowRoughness: terrainRoughness,

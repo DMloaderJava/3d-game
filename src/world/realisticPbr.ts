@@ -3,6 +3,8 @@ import type { ProceduralTextures } from './textures';
 
 type SurfaceKey =
   | 'terrainDetail' | 'terrainNormal' | 'terrainRoughness'
+  | 'meadowSurface' | 'meadowNormal' | 'meadowRoughness'
+  | 'sandSurface' | 'sandNormal' | 'sandRoughness'
   | 'snowSurface' | 'snowNormal' | 'snowRoughness'
   | 'cryptBrickAo' | 'cobbleAo' | 'roofTileAo' | 'snowAo'
   | 'grassBlade' | 'grassBladeNormal' | 'grassBladeRoughness'
@@ -43,7 +45,7 @@ export async function applyRealisticPbrTextures(
 ): Promise<void> {
   const sets: Array<{ file: string; color: SurfaceKey; normal: SurfaceKey; roughness: SurfaceKey; repeat: number }> = [
     { file: 'soil', color: 'terrainDetail', normal: 'terrainNormal', roughness: 'terrainRoughness', repeat: 18 },
-    { file: 'grass', color: 'grassBlade', normal: 'grassBladeNormal', roughness: 'grassBladeRoughness', repeat: 1 },
+    { file: 'grass', color: 'meadowSurface', normal: 'meadowNormal', roughness: 'meadowRoughness', repeat: 1 },
     { file: 'bark', color: 'bark', normal: 'barkNormal', roughness: 'barkRoughness', repeat: 1 },
     { file: 'rock', color: 'rock', normal: 'rockNormal', roughness: 'rockRoughness', repeat: 2 },
     { file: 'plaster', color: 'stucco', normal: 'stuccoNormal', roughness: 'stuccoRoughness', repeat: 2 },
@@ -56,6 +58,7 @@ export async function applyRealisticPbrTextures(
     { file: 'roof', color: 'roofTile', normal: 'roofTileNormal', roughness: 'roofTileRoughness', ao: 'roofTileAo', repeat: 2 },
     { file: 'marble', color: 'marble', normal: 'marbleNormal', roughness: 'marbleRoughness', repeat: 2 },
     { file: 'snow', color: 'snowSurface', normal: 'snowNormal', roughness: 'snowRoughness', ao: 'snowAo', repeat: 4 },
+    { file: 'sand', color: 'sandSurface', normal: 'sandNormal', roughness: 'sandRoughness', repeat: 4 },
   ];
   const loaded: THREE.Texture[] = [];
   const applied: Array<{ keys: [SurfaceKey, SurfaceKey, SurfaceKey]; maps: [THREE.Texture, THREE.Texture, THREE.Texture] }> = [];

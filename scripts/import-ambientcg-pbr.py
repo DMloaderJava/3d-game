@@ -16,6 +16,7 @@ ASSETS = {
     "RoofingTiles013A": ("roof", "2K-JPG", "Terracotta roof tiles"),
     "Marble012": ("marble", "2K-JPG", "Polished veined marble"),
     "Snow015": ("snow", "1K-JPG", "Snow and wet winter ground"),
+    "Ground054": ("sand", "2K-JPG", "Natural sandy shoreline and dry terrain"),
 }
 API = "https://ambientcg.com/api/v2/full_json"
 manifest = {"source": "ambientCG", "license": "CC0 1.0", "assets": []}
