@@ -1,0 +1,70 @@
+{
+  "source": "ambientCG",
+  "license": "CC0 1.0",
+  "assets": [
+    {
+      "id": "Bricks105",
+      "name": "brick",
+      "use": "Crypt weathered brickwork",
+      "resolution": "2K-JPG",
+      "maps": [
+        "color",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "url": "https://ambientcg.com/view?id=Bricks105"
+    },
+    {
+      "id": "PavingStones153",
+      "name": "paving",
+      "use": "Medieval city paving",
+      "resolution": "2K-JPG",
+      "maps": [
+        "color",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "url": "https://ambientcg.com/view?id=PavingStones153"
+    },
+    {
+      "id": "RoofingTiles013A",
+      "name": "roof",
+      "use": "Terracotta roof tiles",
+      "resolution": "2K-JPG",
+      "maps": [
+        "color",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "url": "https://ambientcg.com/view?id=RoofingTiles013A"
+    },
+    {
+      "id": "Marble012",
+      "name": "marble",
+      "use": "Polished veined marble",
+      "resolution": "2K-JPG",
+      "maps": [
+        "color",
+        "normal",
+        "roughness"
+      ],
+      "url": "https://ambientcg.com/view?id=Marble012"
+    },
+    {
+      "id": "Snow015",
+      "name": "snow",
+      "use": "Snow and wet winter ground",
+      "resolution": "1K-JPG",
+      "maps": [
+        "color",
+        "normal",
+        "roughness",
+        "ao"
+      ],
+      "url": "https://ambientcg.com/view?id=Snow015"
+    }
+  ]
+}

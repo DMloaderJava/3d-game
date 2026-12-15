@@ -137,6 +137,8 @@ export class CityWorldManager {
     this.plazaCobbleMat = new THREE.MeshStandardMaterial({
       map: textures.cobble,
       normalMap: textures.cobbleNormal,
+      aoMap: textures.cobbleAo,
+      aoMapIntensity: 0.55,
       normalScale: new THREE.Vector2(1.35, 1.35),
       roughnessMap: textures.cobbleRoughness,
       color: 0xb8bec6,
@@ -155,6 +157,8 @@ export class CityWorldManager {
     this.roofWarmMat = new THREE.MeshStandardMaterial({
       map: textures.roofTile,
       normalMap: textures.roofTileNormal,
+      aoMap: textures.roofTileAo,
+      aoMapIntensity: 0.5,
       normalScale: new THREE.Vector2(1.3, 1.3),
       roughnessMap: textures.roofTileRoughness,
       color: 0x9e4234,
@@ -164,6 +168,8 @@ export class CityWorldManager {
     this.roofSlateMat = new THREE.MeshStandardMaterial({
       map: textures.roofTile,
       normalMap: textures.roofTileNormal,
+      aoMap: textures.roofTileAo,
+      aoMapIntensity: 0.5,
       normalScale: new THREE.Vector2(1.3, 1.3),
       roughnessMap: textures.roofTileRoughness,
       color: 0x45586d,
@@ -260,6 +266,8 @@ export class CityWorldManager {
   }
 
   private addGeo<T extends THREE.BufferGeometry>(g: T): T {
+    const uv = g.getAttribute('uv');
+    if (uv && !g.getAttribute('uv2')) g.setAttribute('uv2', uv.clone());
     this.disposables.push(g);
     return g;
   }

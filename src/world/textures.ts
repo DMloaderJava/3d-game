@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 
 export interface ProceduralTextures {
+  cryptBrickAo?: THREE.Texture;
+  cobbleAo?: THREE.Texture;
+  roofTileAo?: THREE.Texture;
+  snowAo?: THREE.Texture;
+  snowSurface?: THREE.Texture;
+  snowNormal?: THREE.Texture;
+  snowRoughness?: THREE.Texture;
   terrainDetail: THREE.CanvasTexture;
   terrainNormal: THREE.DataTexture;
   terrainRoughness: THREE.DataTexture;
@@ -1826,6 +1833,9 @@ export async function createProceduralTexturesAsync(
   onProgress?.(1.0, 'Текстуры мира готовы');
 
   return {
+    snowSurface: terrainDetail,
+    snowNormal: terrainNormal,
+    snowRoughness: terrainRoughness,
     terrainDetail,
     terrainNormal,
     terrainRoughness,

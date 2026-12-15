@@ -435,6 +435,13 @@ export class WorldEngine {
 
   private preuploadSceneTextures(textures: ProceduralTextures): void {
     const texList: Array<THREE.Texture | null | undefined> = [
+      textures.cryptBrickAo,
+      textures.cobbleAo,
+      textures.roofTileAo,
+      textures.snowAo,
+      textures.snowSurface,
+      textures.snowNormal,
+      textures.snowRoughness,
       textures.terrainDetail,
       textures.terrainNormal,
       textures.terrainRoughness,

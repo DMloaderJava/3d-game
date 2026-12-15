@@ -133,6 +133,8 @@ export class DungeonMazeManager {
         wallMat: new THREE.MeshStandardMaterial({
           map: textures.cryptBrick,
           normalMap: textures.cryptBrickNormal,
+          aoMap: textures.cryptBrickAo,
+          aoMapIntensity: 0.55,
           normalScale: new THREE.Vector2(1.4, 1.4),
           roughnessMap: textures.cryptBrickRoughness,
           color: 0x7b8494,
@@ -326,6 +328,8 @@ export class DungeonMazeManager {
   }
 
   private addGeo<T extends THREE.BufferGeometry>(g: T): T {
+    const uv = g.getAttribute('uv');
+    if (uv && !g.getAttribute('uv2')) g.setAttribute('uv2', uv.clone());
     this.disposables.push(g);
     return g;
   }

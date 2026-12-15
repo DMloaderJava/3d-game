@@ -229,8 +229,8 @@ export class InfiniteWorldChunks {
     this.isSoftwareGl = isSoftwareGl;
     this.maxAnisotropy = maxAnisotropy;
     this.shadowsEnabled = !isSoftwareGl;
-    this.uSnowMap = { value: textures.terrainDetail };
-    this.uSnowNormalMap = { value: textures.terrainNormal };
+    this.uSnowMap = { value: textures.snowSurface ?? textures.terrainDetail };
+    this.uSnowNormalMap = { value: textures.snowNormal ?? textures.terrainNormal };
     this.readyPromise = this.loadTerrainTileAssets();
     this.root.add(this.plantedGroup);
     this.root.add(this.basinPondGroup);
