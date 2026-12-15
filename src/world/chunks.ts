@@ -20,6 +20,7 @@ import {
 import { SeasonMode } from './skyAndWeather';
 import { SurfaceEffectsMap } from './surfaceEffects';
 import { ProceduralTextures } from './textures';
+import { loadExternalPbrSet } from './externalTextures';
 import { TrampleTrailMap } from './trampleTrail';
 import { WORLD_CITIES, WORLD_DUNGEONS } from './worldSites';
 
@@ -1569,9 +1570,11 @@ export class InfiniteWorldChunks {
       return tex;
     };
 
-    const [grassMesh, snowMesh] = await Promise.all([
+    const [grassMesh, snowMesh, grassPbr, snowPbr] = await Promise.all([
       loadOne(TALL_GRASS_TILE_GLB_URL),
       loadOne(SNOW_TILE_GLB_URL),
+      loadExternalPbrSet('01_tall_grass_terrain_tile', this.maxAnisotropy),
+      loadExternalPbrSet('02_snow_terrain_tile', this.maxAnisotropy),
     ]);
     if (this.disposed) return;
 
@@ -1591,9 +1594,12 @@ export class InfiniteWorldChunks {
 
       const rawMat = Array.isArray(grassMesh.material) ? grassMesh.material[0] : grassMesh.material;
       const std = rawMat as THREE.MeshStandardMaterial | undefined;
-      const cMap = configureGlbTex(std?.map, true);
-      const nMap = configureGlbTex(std?.normalMap, false);
-      const rMap = configureGlbTex(std?.roughnessMap ?? std?.metalnessMap, false);
+      const cMap = grassPbr.color ?? configureGlbTex(std?.map, true);
+      const nMap = grassPbr.normal ?? configureGlbTex(std?.normalMap, false);
+      const rMap = grassPbr.orm ?? configureGlbTex(std?.roughnessMap ?? std?.metalnessMap, false);
+      for (const texture of [grassPbr.color, grassPbr.normal, grassPbr.orm]) {
+        if (texture) this.assetDisposables.push(texture);
+      }
 
       const mat = new THREE.MeshStandardMaterial({
         color: 0xffffff,
@@ -1677,9 +1683,12 @@ export class InfiniteWorldChunks {
 
       const rawMat = Array.isArray(snowMesh.material) ? snowMesh.material[0] : snowMesh.material;
       const std = rawMat as THREE.MeshStandardMaterial | undefined;
-      const cMap = configureGlbTex(std?.map, true, true);
-      const nMap = configureGlbTex(std?.normalMap, false, true);
-      const rMap = configureGlbTex(std?.roughnessMap ?? std?.metalnessMap, false, true);
+      const cMap = snowPbr.color ?? configureGlbTex(std?.map, true, true);
+      const nMap = snowPbr.normal ?? configureGlbTex(std?.normalMap, false, true);
+      const rMap = snowPbr.orm ?? configureGlbTex(std?.roughnessMap ?? std?.metalnessMap, false, true);
+      for (const texture of [snowPbr.color, snowPbr.normal, snowPbr.orm]) {
+        if (texture) this.assetDisposables.push(texture);
+      }
 
       if (cMap) {
         this.uSnowMap.value = cMap;

@@ -3173,6 +3173,10 @@ export class WorldEngine {
       defeatedDungeonBosses: [],
       defeatedCount: 0,
       provokedCityName: null,
+      criticalHits: 0,
+      combosTriggered: [],
+      parriedBolts: 0,
+      crackedWallImpactPositions: [],
     };
     this.combat.applyElementalAoe(hit, rad * 0.78, dmg, aoeRes, this.elementMode);
     this.processCombatOutcome(aoeRes, 0);

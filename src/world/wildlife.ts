@@ -8,6 +8,7 @@ import {
   terrainHeightAt,
 } from './noise';
 import { ProceduralTextures } from './textures';
+import { loadExternalPbrSet } from './externalTextures';
 
 const FISH_GLB_URL = '/assets/03_fish.glb';
 
@@ -452,7 +453,7 @@ export class LivingWildlife {
     const loader = new GLTFLoader();
     loader.load(
       FISH_GLB_URL,
-      (gltf) => {
+      async (gltf) => {
         if (this.disposed) {
           this.resolveReady();
           return;
@@ -485,6 +486,7 @@ export class LivingWildlife {
 
         const rawMat = Array.isArray(meshObj.material) ? meshObj.material[0] : meshObj.material;
         const std = rawMat as THREE.MeshStandardMaterial | undefined;
+        const externalPbr = await loadExternalPbrSet('03_fish', this.maxAnisotropy);
 
         const configureTex = (tex: THREE.Texture | null | undefined, isColor: boolean): THREE.Texture | null => {
           if (!tex) return null;
@@ -495,9 +497,12 @@ export class LivingWildlife {
           return tex;
         };
 
-        const colorMap = configureTex(std?.map, true);
-        const normalMap = configureTex(std?.normalMap, false);
-        const ormMap = configureTex(std?.roughnessMap ?? std?.metalnessMap, false);
+        const colorMap = externalPbr.color ?? configureTex(std?.map, true);
+        const normalMap = externalPbr.normal ?? configureTex(std?.normalMap, false);
+        const ormMap = externalPbr.orm ?? configureTex(std?.roughnessMap ?? std?.metalnessMap, false);
+        for (const texture of [externalPbr.color, externalPbr.normal, externalPbr.orm]) {
+          if (texture) this.disposables.push(texture);
+        }
 
         const newMat = new THREE.MeshStandardMaterial({
           color: 0xffffff,

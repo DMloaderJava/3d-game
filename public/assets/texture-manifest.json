@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "source": "embedded-glb-extracted",
+  "entries": [
+    {
+      "model": "/assets/01_tall_grass_terrain_tile.glb",
+      "material": "01_tall_grass_terrain_tile",
+      "maps": {
+        "color": "/assets/textures/01_tall_grass_terrain_tile_0_color.jpg",
+        "orm": "/assets/textures/01_tall_grass_terrain_tile_1_orm.jpg",
+        "normal": "/assets/textures/01_tall_grass_terrain_tile_2_normal.png"
+      }
+    },
+    {
+      "model": "/assets/02_snow_terrain_tile.glb",
+      "material": "02_snow_terrain_tile",
+      "maps": {
+        "color": "/assets/textures/02_snow_terrain_tile_0_color.jpg",
+        "orm": "/assets/textures/02_snow_terrain_tile_1_orm.jpg",
+        "normal": "/assets/textures/02_snow_terrain_tile_2_normal.png"
+      }
+    },
+    {
+      "model": "/assets/03_fish.glb",
+      "material": "03_fish",
+      "maps": {
+        "color": "/assets/textures/03_fish_0_color.jpg",
+        "orm": "/assets/textures/03_fish_1_orm.jpg",
+        "normal": "/assets/textures/03_fish_2_normal.png"
+      }
+    },
+    {
+      "model": "/assets/commander_girl_3d_face_legs_fixed.glb",
+      "material": "commander_girl_3d_face_legs_fixed",
+      "maps": {
+        "color": "/assets/textures/commander_girl_3d_face_legs_fixed_0_color.jpg",
+        "orm": "/assets/textures/commander_girl_3d_face_legs_fixed_1_orm.jpg",
+        "normal": "/assets/textures/commander_girl_3d_face_legs_fixed_2_normal.png"
+      }
+    },
+    {
+      "model": "/assets/megarealistic_sitting_dragon.glb",
+      "material": "megarealistic_sitting_dragon",
+      "maps": {
+        "color": "/assets/textures/megarealistic_sitting_dragon_0_color.jpg",
+        "orm": "/assets/textures/megarealistic_sitting_dragon_1_orm.jpg",
+        "normal": "/assets/textures/megarealistic_sitting_dragon_2_normal.png"
+      }
+    }
+  ]
+}
