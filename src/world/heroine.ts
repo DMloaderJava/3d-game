@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadExternalPbrSet } from './externalTextures';
 
 export interface HeroProjectile {
   active: boolean;
@@ -221,10 +222,22 @@ export class ProceduralCommanderHeroine {
     const loader = new GLTFLoader();
     loader.load(
       HEROINE_GLB_URL,
-      (gltf) => {
+      async (gltf) => {
         if (this.disposed) {
           this.resolveReady();
           return;
+        }
+
+        const externalPbr = await loadExternalPbrSet('commander_girl_3d_face_legs_fixed', 8);
+        if (this.disposed) {
+          externalPbr.color?.dispose();
+          externalPbr.orm?.dispose();
+          externalPbr.normal?.dispose();
+          this.resolveReady();
+          return;
+        }
+        for (const texture of [externalPbr.color, externalPbr.orm, externalPbr.normal]) {
+          if (texture) this.disposables.push(texture);
         }
 
         const sourceMeshes: THREE.Mesh[] = [];
@@ -269,11 +282,11 @@ export class ProceduralCommanderHeroine {
           const srcMat = src.material;
           if (Array.isArray(srcMat)) {
             srcMat.forEach((m) => {
-              this.tunePbrMaterial(m);
+              this.tunePbrMaterial(m, externalPbr);
               this.disposables.push(m);
             });
           } else if (srcMat) {
-            this.tunePbrMaterial(srcMat);
+            this.tunePbrMaterial(srcMat, externalPbr);
             this.disposables.push(srcMat);
           }
 
@@ -332,7 +345,10 @@ export class ProceduralCommanderHeroine {
     }
   }
 
-  private tunePbrMaterial(mat: THREE.Material): void {
+  private tunePbrMaterial(
+    mat: THREE.Material,
+    externalPbr: Awaited<ReturnType<typeof loadExternalPbrSet>>,
+  ): void {
     const std = mat as THREE.MeshStandardMaterial;
     if (!std.isMeshStandardMaterial) return;
 
@@ -344,6 +360,9 @@ export class ProceduralCommanderHeroine {
     std.envMapIntensity = 1.05;
     std.side = THREE.DoubleSide;
 
+    if (externalPbr.color) std.map = externalPbr.color;
+    if (externalPbr.normal) std.normalMap = externalPbr.normal;
+    if (externalPbr.orm) std.roughnessMap = externalPbr.orm;
     if (std.map) {
       std.map.colorSpace = THREE.SRGBColorSpace;
       std.map.anisotropy = 8;

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ProceduralTextures } from './textures';
+import { loadExternalPbrSet } from './externalTextures';
 
 export type DragonMode = 'idle' | 'flying_to_player' | 'ridden' | 'landing';
 export type BreathElement = 'fire' | 'lightning' | 'frost';
@@ -667,10 +668,22 @@ export class ProceduralDragon {
     const loader = new GLTFLoader();
     loader.load(
       DRAGON_GLB_URL,
-      (gltf) => {
+      async (gltf) => {
         if (this.disposed) {
           this.resolveReady();
           return;
+        }
+
+        const externalPbr = await loadExternalPbrSet('megarealistic_sitting_dragon', this.maxAnisotropy);
+        if (this.disposed) {
+          externalPbr.color?.dispose();
+          externalPbr.orm?.dispose();
+          externalPbr.normal?.dispose();
+          this.resolveReady();
+          return;
+        }
+        for (const texture of [externalPbr.color, externalPbr.orm, externalPbr.normal]) {
+          if (texture) this.disposables.push(texture);
         }
 
         const sourceMeshes: THREE.Mesh[] = [];
@@ -716,8 +729,8 @@ export class ProceduralDragon {
 
           const srcMat = src.material;
           const upgradedMat = Array.isArray(srcMat)
-            ? srcMat.map((m) => this.buildConfiguredDragonMaterial(m))
-            : this.buildConfiguredDragonMaterial(srcMat);
+            ? srcMat.map((m) => this.buildConfiguredDragonMaterial(m, externalPbr))
+            : this.buildConfiguredDragonMaterial(srcMat, externalPbr);
 
           const skinned = new THREE.SkinnedMesh(geo, upgradedMat);
           skinned.castShadow = this.shadowsEnabled;
@@ -765,16 +778,19 @@ export class ProceduralDragon {
     }
   }
 
-  private buildConfiguredDragonMaterial(mat: THREE.Material): THREE.Material {
+  private buildConfiguredDragonMaterial(
+    mat: THREE.Material,
+    externalPbr: Awaited<ReturnType<typeof loadExternalPbrSet>>,
+  ): THREE.Material {
     const std = mat as THREE.MeshStandardMaterial;
     if (!std.isMeshStandardMaterial) {
       this.disposables.push(mat);
       return mat;
     }
 
-    const colorMap = std.map ?? null;
-    const normalMap = std.normalMap ?? null;
-    const ormMap = std.roughnessMap ?? std.metalnessMap ?? null;
+    const colorMap = externalPbr.color ?? std.map ?? null;
+    const normalMap = externalPbr.normal ?? std.normalMap ?? null;
+    const ormMap = externalPbr.orm ?? std.roughnessMap ?? std.metalnessMap ?? null;
 
     if (colorMap) {
       colorMap.colorSpace = THREE.SRGBColorSpace;
