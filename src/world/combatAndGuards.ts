@@ -2,12 +2,15 @@ import * as THREE from 'three';
 import { CityDefenseAnchor } from './cities';
 import { RuneVisual } from './chunks';
 import { HeroProjectile } from './heroine';
+import { CharacterMotion, createCharacterMotion, fitCharacterToHeight, loadCharacterModel } from './modelAssets';
 import { terrainHeightAt } from './noise';
 import { ProceduralTextures } from './textures';
 
 export type EnemyFaction = 'city_guard' | 'shrine_sentinel' | 'dungeon_guardian';
 export type GuardArchetype = 'knight' | 'mage' | 'golem' | 'warden';
 export type CombatElement = 'fire' | 'lightning' | 'frost' | 'arcane';
+
+const GUARDIAN_MODEL_URL = '/assets/characters/eldoria_guardian_knight.glb';
 
 export interface CombatUnit {
   id: string;
@@ -39,6 +42,8 @@ export interface CombatUnit {
   hitFlash: number;
   xpReward: number;
   group: THREE.Group;
+  modelRoot?: THREE.Group;
+  modelMotion?: CharacterMotion;
   leftArm: THREE.Object3D;
   rightArm: THREE.Object3D;
   hpBarFill: THREE.Mesh;
@@ -349,6 +354,8 @@ export class CombatAndGuardsManager {
         : 38;
 
     const group = new THREE.Group();
+    const fallback = new THREE.Group();
+    group.add(fallback);
     group.position.set(opts.x, opts.y, opts.z);
     group.scale.setScalar(scale);
 
@@ -363,12 +370,12 @@ export class CombatAndGuardsManager {
 
     const legs = new THREE.Mesh(this.addGeo(new THREE.CylinderGeometry(0.24, 0.28, 0.85, 8)), bodyMat);
     legs.position.y = 0.42;
-    group.add(legs);
+    fallback.add(legs);
 
     const chest = new THREE.Mesh(this.addGeo(new THREE.BoxGeometry(0.62, 0.68, 0.38)), bodyMat);
     chest.position.y = 1.15;
     chest.castShadow = !opts.isSoftwareGl;
-    group.add(chest);
+    fallback.add(chest);
 
     if (opts.archetype === 'golem' || opts.archetype === 'warden') {
       const core = new THREE.Mesh(
@@ -376,17 +383,17 @@ export class CombatAndGuardsManager {
         opts.faction === 'city_guard' ? this.coreCyanMat : this.coreCrimsonMat,
       );
       core.position.set(0, 1.18, 0.22);
-      group.add(core);
+      fallback.add(core);
     }
 
     const head = new THREE.Mesh(this.addGeo(new THREE.SphereGeometry(0.2, 10, 10)), bodyMat);
     head.position.y = 1.68;
-    group.add(head);
+    fallback.add(head);
 
     if (opts.archetype === 'knight' || opts.archetype === 'warden') {
       const crest = new THREE.Mesh(this.addGeo(new THREE.BoxGeometry(0.08, 0.24, 0.3)), this.crimsonTrimMat);
       crest.position.set(0, 1.88, 0);
-      group.add(crest);
+      fallback.add(crest);
     }
 
     const leftArm = new THREE.Group();
@@ -399,7 +406,7 @@ export class CombatAndGuardsManager {
       shield.position.set(-0.1, -0.32, 0.12);
       leftArm.add(shield);
     }
-    group.add(leftArm);
+    fallback.add(leftArm);
 
     const rightArm = new THREE.Group();
     rightArm.position.set(0.42, 1.38, 0);
@@ -423,7 +430,7 @@ export class CombatAndGuardsManager {
       blade.rotation.x = Math.PI * 0.42;
       rightArm.add(blade);
     }
-    group.add(rightArm);
+    fallback.add(rightArm);
 
     // Floating HP bar overhead
     const hpBarGroup = new THREE.Group();
@@ -473,6 +480,20 @@ export class CombatAndGuardsManager {
       hpBarGroup,
     };
     this.units.push(unit);
+    if (opts.archetype === 'knight' || opts.archetype === 'warden') {
+      loadCharacterModel(GUARDIAN_MODEL_URL).then((model) => {
+        if (!unit.group.parent) return;
+        fitCharacterToHeight(model, 1.9);
+        const modelRoot = new THREE.Group();
+        modelRoot.add(model);
+        unit.group.add(modelRoot);
+        unit.modelRoot = modelRoot;
+        unit.modelMotion = createCharacterMotion(modelRoot, 'guard');
+        fallback.visible = false;
+      }).catch((error) => {
+        console.warn('Guardian knight GLB fallback active:', error);
+      });
+    }
     return unit;
   }
 
@@ -1022,6 +1043,18 @@ export class CombatAndGuardsManager {
       u.group.rotation.y = u.yaw;
       u.rightArm.rotation.x += (0 - u.rightArm.rotation.x) * Math.min(1, dt * 6);
       u.leftArm.rotation.x = Math.sin(elapsed * 4 + i) * 0.15;
+
+      if (u.modelMotion) {
+        u.modelMotion.mixer.update(dt);
+        if (u.hitFlash > 0.24 && !u.modelMotion.oneShot) {
+          u.modelMotion.play('hurt', true);
+        } else if (u.rightArm.rotation.x < -0.7 && !u.modelMotion.oneShot) {
+          u.modelMotion.play('slash', true);
+        } else if (!u.modelMotion.oneShot) {
+          const moving = shouldAttack ? distToPlayer > 3.1 : u.patrolRadius > 0;
+          u.modelMotion.play(moving ? 'walk' : 'idle');
+        }
+      }
 
       const showBar = u.hp < u.maxHp || shouldAttack;
       u.hpBarGroup.visible = showBar;

@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { NpcArchetype } from '../audio/voiceDialogue';
+import { createCharacterMotion, fitCharacterToHeight, loadCharacterModel } from './modelAssets';
 import { terrainHeightAt } from './noise';
 import { ProceduralTextures } from './textures';
 import { CityNpcSpec, CitySpec, SANCTUARY_NPC, WORLD_CITIES } from './worldSites';
+
+const CITY_RESIDENT_MODEL_URL = '/assets/characters/eldoria_city_resident.glb';
 
 export interface CityNpcInstance {
   spec: CityNpcSpec;
@@ -84,6 +87,7 @@ export class CityWorldManager {
   private readonly floorDecks: FloorDeck[] = [];
   private readonly rampDecks: RampDeck[] = [];
   private readonly disposables: Array<{ dispose: () => void }> = [];
+  private lastAnimationTime = 0;
 
   private readonly stoneMat: THREE.MeshStandardMaterial;
   private readonly darkStoneMat: THREE.MeshStandardMaterial;
@@ -762,6 +766,8 @@ export class CityWorldManager {
 
   private buildNpcVisual(archetype: NpcArchetype, isSoftwareGl: boolean): THREE.Group {
     const g = new THREE.Group();
+    const fallback = new THREE.Group();
+    g.add(fallback);
     const robeColor =
       archetype === 'archmage'
         ? 0x254b6e
@@ -785,38 +791,49 @@ export class CityWorldManager {
     const skirt = new THREE.Mesh(this.addGeo(new THREE.CylinderGeometry(0.22, 0.34, 0.85, 10)), bodyMat);
     skirt.position.y = 0.44;
     skirt.castShadow = !isSoftwareGl;
-    g.add(skirt);
+    fallback.add(skirt);
 
     const chest = new THREE.Mesh(this.addGeo(new THREE.CylinderGeometry(0.24, 0.2, 0.55, 10)), bodyMat);
     chest.position.y = 1.12;
     chest.castShadow = !isSoftwareGl;
-    g.add(chest);
+    fallback.add(chest);
 
     const head = new THREE.Mesh(this.addGeo(new THREE.SphereGeometry(0.16, 10, 10)), skinMat);
     head.position.y = 1.56;
-    g.add(head);
+    fallback.add(head);
 
     if (archetype === 'knight') {
       const helm = new THREE.Mesh(this.addGeo(new THREE.CylinderGeometry(0.17, 0.18, 0.24, 10)), bodyMat);
       helm.position.y = 1.62;
-      g.add(helm);
+      fallback.add(helm);
     } else {
       const crown = new THREE.Mesh(this.addGeo(new THREE.ConeGeometry(0.21, 0.35, 8)), trimMat);
       crown.position.y = 1.78;
-      g.add(crown);
+      fallback.add(crown);
     }
 
     const staff = new THREE.Mesh(this.addGeo(new THREE.CylinderGeometry(0.03, 0.03, 1.85, 6)), trimMat);
     staff.position.set(0.32, 0.95, 0.15);
-    g.add(staff);
+    fallback.add(staff);
 
     const staffTip = new THREE.Mesh(
       this.addGeo(new THREE.OctahedronGeometry(0.12, 0)),
       archetype === 'forgemaster' ? this.emberMat : this.crystalCyanMat,
     );
     staffTip.position.set(0.32, 1.92, 0.15);
-    g.add(staffTip);
+    fallback.add(staffTip);
 
+    loadCharacterModel(CITY_RESIDENT_MODEL_URL).then((model) => {
+      if (!g.parent) return;
+      fitCharacterToHeight(model, 1.72);
+      const motionRoot = new THREE.Group();
+      motionRoot.add(model);
+      g.add(motionRoot);
+      fallback.visible = false;
+      g.userData.characterMotion = createCharacterMotion(motionRoot, 'resident');
+    }).catch((error) => {
+      console.warn('City resident GLB fallback active:', error);
+    });
     return g;
   }
 
@@ -1009,6 +1026,8 @@ export class CityWorldManager {
   }
 
   public update(elapsed: number, playerPos: THREE.Vector3): void {
+    const dt = Math.max(0, Math.min(0.1, elapsed - this.lastAnimationTime));
+    this.lastAnimationTime = elapsed;
     for (const entry of this.cityGroups) {
       const distGate = Math.hypot(entry.city.entranceX - playerPos.x, entry.city.entranceZ - playerPos.z);
       const distCore = Math.hypot(entry.city.x - playerPos.x, entry.city.z - playerPos.z);
@@ -1023,10 +1042,15 @@ export class CityWorldManager {
       npc.ring.rotation.z = elapsed * 1.4;
       npc.ring.position.y = 2.25 + Math.sin(elapsed * 2.5 + npc.x) * 0.08;
       const dist = Math.hypot(npc.x - playerPos.x, npc.z - playerPos.z);
-      if (dist < 10 && Math.abs(npc.y - playerPos.y) < 5) {
+      const near = dist < 10 && Math.abs(npc.y - playerPos.y) < 5;
+      const motion = npc.group.userData.characterMotion;
+      motion?.mixer.update(dt);
+      if (near) {
         const targetYaw = Math.atan2(playerPos.x - npc.x, playerPos.z - npc.z);
         npc.group.rotation.y += ((targetYaw - npc.group.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * 0.08;
+        if (!npc.group.userData.nearPlayer) motion?.play('greet', true);
       }
+      npc.group.userData.nearPlayer = near;
     }
     for (const lift of this.lifts) {
       lift.padMesh.rotation.y = elapsed * 0.9;
