@@ -216,6 +216,9 @@ export class ProceduralDragon {
       metalness: 0.26,
     });
     const fangMat = new THREE.MeshStandardMaterial({
+      map: textures.dragonHorn,
+      normalMap: textures.dragonHornNormal,
+      normalScale: new THREE.Vector2(1.1, 1.1),
       color: 0xf4efe6,
       roughness: 0.25,
       metalness: 0.08,
@@ -247,6 +250,9 @@ export class ProceduralDragon {
       metalness: 0.12,
     });
     const brassMat = new THREE.MeshStandardMaterial({
+      map: textures.armorMetal,
+      normalMap: textures.armorMetalNormal,
+      roughnessMap: textures.armorMetalRoughness,
       color: 0xd4a450,
       roughness: 0.22,
       metalness: 0.88,

@@ -102,8 +102,22 @@ export class CityWorldManager {
   private readonly crystalCyanMat: THREE.MeshStandardMaterial;
   private readonly emberMat: THREE.MeshStandardMaterial;
   private readonly cavernDomeMat: THREE.MeshStandardMaterial;
+  private readonly textures: ProceduralTextures;
+  private readonly npcRobeMap: THREE.Texture;
+  private readonly npcSkinMap: THREE.Texture;
 
   constructor(textures: ProceduralTextures, isSoftwareGl: boolean) {
+    this.textures = textures;
+    this.npcRobeMap = new THREE.TextureLoader().load('/assets/textures/npc_robe_fabric.webp');
+    this.npcRobeMap.colorSpace = THREE.SRGBColorSpace;
+    this.npcRobeMap.wrapS = THREE.RepeatWrapping;
+    this.npcRobeMap.wrapT = THREE.RepeatWrapping;
+    this.npcSkinMap = new THREE.TextureLoader().load('/assets/textures/npc_skin_pores.webp');
+    this.npcSkinMap.colorSpace = THREE.SRGBColorSpace;
+    this.npcSkinMap.wrapS = THREE.RepeatWrapping;
+    this.npcSkinMap.wrapT = THREE.RepeatWrapping;
+    this.disposables.push(this.npcRobeMap, this.npcSkinMap);
+
     this.stoneMat = new THREE.MeshStandardMaterial({
       map: textures.runeStone,
       normalMap: textures.runeStoneNormal,
@@ -780,12 +794,19 @@ export class CityWorldManager {
               : 0x5d6572;
 
     const bodyMat = new THREE.MeshStandardMaterial({
+      map: archetype === 'knight' ? this.textures.armorMetal : this.npcRobeMap,
+      normalMap: archetype === 'knight' ? this.textures.armorMetalNormal : undefined,
+      roughnessMap: archetype === 'knight' ? this.textures.armorMetalRoughness : undefined,
       color: robeColor,
       roughness: archetype === 'knight' ? 0.38 : 0.76,
       metalness: archetype === 'knight' ? 0.68 : 0.1,
     });
     const trimMat = archetype === 'archmage' || archetype === 'sentinel' ? this.goldMat : this.timberMat;
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6c7b8, roughness: 0.65 });
+    const skinMat = new THREE.MeshStandardMaterial({
+      map: this.npcSkinMap,
+      color: 0xe6c7b8,
+      roughness: 0.65,
+    });
     this.disposables.push(bodyMat, skinMat);
 
     const skirt = new THREE.Mesh(this.addGeo(new THREE.CylinderGeometry(0.22, 0.34, 0.85, 10)), bodyMat);

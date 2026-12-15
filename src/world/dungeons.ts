@@ -177,6 +177,9 @@ export class DungeonMazeManager {
           metalness: 0.28,
         }),
         trimMat: new THREE.MeshStandardMaterial({
+          map: textures.rock,
+          normalMap: textures.rockNormal,
+          roughnessMap: textures.rockRoughness,
           color: 0x67e8f9,
           emissive: 0x0284c7,
           emissiveIntensity: 0.9,
@@ -207,6 +210,9 @@ export class DungeonMazeManager {
           metalness: 0.28,
         }),
         trimMat: new THREE.MeshStandardMaterial({
+          map: textures.obsidianBasalt,
+          normalMap: textures.obsidianBasaltNormal,
+          roughnessMap: textures.obsidianBasaltRoughness,
           color: 0xfb923c,
           emissive: 0xea580c,
           emissiveIntensity: 1.0,
@@ -237,6 +243,9 @@ export class DungeonMazeManager {
           metalness: 0.22,
         }),
         trimMat: new THREE.MeshStandardMaterial({
+          map: textures.frostBrick,
+          normalMap: textures.frostBrickNormal,
+          roughnessMap: textures.frostBrickRoughness,
           color: 0xbae6fd,
           emissive: 0x38bdf8,
           emissiveIntensity: 0.72,

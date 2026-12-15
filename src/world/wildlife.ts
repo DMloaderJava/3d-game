@@ -305,6 +305,13 @@ export class LivingWildlife {
       emissiveIntensity: 0.35,
       side: THREE.DoubleSide,
     });
+    const butterflyWingMap = new THREE.TextureLoader().load('/assets/textures/butterfly_wing_pattern.webp');
+    butterflyWingMap.colorSpace = THREE.SRGBColorSpace;
+    butterflyWingMap.wrapS = THREE.ClampToEdgeWrapping;
+    butterflyWingMap.wrapT = THREE.ClampToEdgeWrapping;
+    butterflyWingMap.anisotropy = maxAnisotropy;
+    this.butterflyMat.map = butterflyWingMap;
+    this.disposables.push(butterflyWingMap);
     this.butterflyMat.customProgramCacheKey = () => 'eldoria-butterfly-v1';
     this.butterflyMat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = this.uTime;
@@ -371,6 +378,12 @@ export class LivingWildlife {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    const uvs = new Float32Array((positions.length / 3) * 2);
+    for (let vertex = 0; vertex < positions.length / 3; vertex++) {
+      uvs[vertex * 2] = (positions[vertex * 3] + 0.18) / 0.36;
+      uvs[vertex * 2 + 1] = (positions[vertex * 3 + 2] + 0.12) / 0.26;
+    }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     return geo;
   }
 
