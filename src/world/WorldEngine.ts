@@ -19,6 +19,7 @@ import {
   waterSurfaceAt,
 } from './noise';
 import { CinematicPostProcessing } from './postprocessing';
+import { applyRealisticPbrTextures } from './realisticPbr';
 import { SeasonMode, SkyAndWeather, WeatherMode } from './skyAndWeather';
 import { SpaceLayer, SpaceSurfaceSupport } from './space';
 import { SurfaceEffectsMap } from './surfaceEffects';
@@ -539,6 +540,12 @@ export class WorldEngine {
     const textures = await createProceduralTexturesAsync(maxAniso, (frac, label) => {
       report(2 + frac * 44, label);
     });
+    if (this.disposed) {
+      textures.dispose();
+      return;
+    }
+    report(47, 'Загрузка реалистичных PBR-карт поверхностей...');
+    await applyRealisticPbrTextures(textures, maxAniso);
     if (this.disposed) {
       textures.dispose();
       return;
